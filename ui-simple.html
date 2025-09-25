@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), clipboard-write=(), display-capture=()">
+    <title>DS Analytics</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 16px;
+            background: #2c2c2c;
+            color: white;
+            font-size: 12px;
+        }
+        
+        .header {
+            background: #18a0fb;
+            color: white;
+            padding: 12px;
+            margin: -16px -16px 16px -16px;
+            font-weight: 600;
+        }
+        
+        .section {
+            background: #3c3c3c;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+        }
+        
+        .section h3 {
+            margin: 0 0 8px 0;
+            font-size: 14px;
+            color: #18a0fb;
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .metric {
+            background: #4a4a4a;
+            padding: 8px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #18a0fb;
+        }
+        
+        .metric-label {
+            font-size: 10px;
+            color: #ccc;
+            margin-top: 4px;
+        }
+        
+        .metric-breakdown {
+            font-size: 9px;
+            color: #999;
+            margin-top: 4px;
+            line-height: 1.2;
+        }
+        
+        .breakdown-item {
+            display: block;
+            margin: 1px 0;
+        }
+        
+        .breakdown-item.detached {
+            color: #ff6b6b;
+        }
+        
+        button {
+            background: #18a0fb;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin: 4px;
+        }
+        
+        button:hover {
+            background: #1570cd;
+        }
+        
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+        
+        .status {
+            padding: 8px;
+            background: #4a4a4a;
+            border-radius: 4px;
+            margin-top: 8px;
+            font-size: 11px;
+        }
+        
+        .error {
+            background: #dc3545;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            display: none;
+        }
+        
+        .success {
+            color: #28a745;
+        }
+        
+        .warning {
+            color: #ffc107;
+        }
+        
+        .component-list {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #4a4a4a;
+            padding: 8px;
+            border-radius: 4px;
+            margin-top: 8px;
+        }
+        
+        .component-item {
+            padding: 4px 0;
+            border-bottom: 1px solid #555;
+            font-size: 11px;
+        }
+        
+        .component-item:last-child {
+            border-bottom: none;
+        }
+        
+        .component-name {
+            color: #18a0fb;
+            font-weight: 500;
+        }
+        
+        .component-issues {
+            color: #ffc107;
+            font-size: 10px;
+        }
+        
+        .issue-detail {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 6px 8px;
+            margin: 4px 0;
+            font-size: 11px;
+            color: #ff6b6b;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        🎨 Design System Analytics <span style="font-size: 10px; color: #666;">v2.4 (Variables Only)</span>
+    </div>
+    
+    <div id="error" class="error"></div>
+    
+    <div class="section">
+        <h3>📊 Quick Analysis</h3>
+        <div style="margin-bottom: 12px;">
+            <label for="page-select" style="display: block; margin-bottom: 6px; font-size: 12px; color: #ccc;">Select Page:</label>
+            <select id="page-select" style="width: 100%; padding: 8px; background: #2a2a2a; color: #fff; border: 1px solid #444; border-radius: 4px; margin-bottom: 8px;">
+                <option value="all">All Pages</option>
+            </select>
+        </div>
+        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+            <button id="analyze-btn" onclick="analyze()">Analyze Design System</button>
+            <button id="refresh-btn" onclick="refreshAnalysis()" style="background: #28a745; display: none;">🔄 Refresh</button>
+            <button onclick="testUI()" style="background: #6c757d; font-size: 10px;">Test UI</button>
+        </div>
+        <div class="metrics" id="metrics" style="display: none;">
+            <div class="metric">
+                <div class="metric-value" id="total-components">0</div>
+                <div class="metric-label">Components</div>
+                <div class="metric-breakdown" id="component-breakdown" style="display: none;">
+                    <span class="breakdown-item" id="component-sets">0 Sets</span>
+                    <span class="breakdown-item" id="individual-components">0 Individual</span>
+                    <span class="breakdown-item detached" id="detached-components" style="display: none;">0 Detached</span>
+                </div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="health-score">0%</div>
+                <div class="metric-label">Health Score</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="missing-styles">0</div>
+                <div class="metric-label">Missing Tokens/Styles</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="missing-variables">0</div>
+                <div class="metric-label">Missing Variables</div>
+            </div>
+        </div>
+            <div class="metrics" id="token-metrics" style="display: none; margin-top: 12px;">
+                <div class="metric" style="background: #2c5aa0;">
+                    <div class="metric-value" id="eds-compliance">0%</div>
+                    <div class="metric-label">EDS Compliance</div>
+                </div>
+                <div class="metric" style="background: #0a7c42;">
+                    <div class="metric-value" id="color-compliance">0%</div>
+                    <div class="metric-label">Color Tokens</div>
+                </div>
+                <div class="metric" style="background: #b54708;">
+                    <div class="metric-value" id="spacing-compliance">0%</div>
+                    <div class="metric-label">Spacing Tokens</div>
+                </div>
+                <div class="metric" style="background: #7839ee;">
+                    <div class="metric-value" id="radius-compliance">0%</div>
+                    <div class="metric-label">Radius Tokens</div>
+                </div>
+            </div>
+        </div>
+    
+    <div class="section">
+        <h3>⚠️ Issues Found</h3>
+        <div id="issues-content">
+            <div class="status">Run analysis to see issues</div>
+        </div>
+    </div>
+    
+    <div class="section" id="eds-section" style="display: none;">
+        <h3>🎨 EDS Token Recommendations</h3>
+        <div id="eds-recommendations">
+            <div class="status">EDS token analysis will appear here</div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3>📋 Actions</h3>
+        <button onclick="generateSummary()">Generate Summary Frame</button>
+        <button onclick="exportData()">Export CSV</button>
+        <div class="status" id="action-status"></div>
+    </div>
+
+    <script>
+        let currentData = null;
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+
+        function setButtonLoading(buttonId, loading) {
+            const button = document.getElementById(buttonId);
+            if (loading) {
+                button.disabled = true;
+                button.textContent = 'Loading...';
+            } else {
+                button.disabled = false;
+                button.textContent = button.id === 'analyze-btn' ? 'Analyze Design System' : 'Generate Summary Frame';
+            }
+        }
+
+        function analyze() {
+            setButtonLoading('analyze-btn', true);
+            hideError();
+            const selectedPage = document.getElementById('page-select').value;
+            document.getElementById('action-status').textContent = 'Starting analysis...';
+            
+            // Start countdown timer
+            let timeLeft = 240; // 4 minutes in seconds
+            const countdownInterval = setInterval(() => {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('action-status').textContent = 
+                    `Analyzing... (${minutes}:${seconds.toString().padStart(2, '0')} remaining)`;
+                timeLeft--;
+                
+                if (timeLeft < 0) {
+                    clearInterval(countdownInterval);
+                }
+            }, 1000);
+            
+            // Store interval ID to clear it when analysis completes
+            window.analysisCountdown = countdownInterval;
+            
+            parent.postMessage({ pluginMessage: { type: 'analyze-library', selectedPage: selectedPage } }, '*');
+        }
+
+        function refreshAnalysis() {
+            setButtonLoading('refresh-btn', true);
+            hideError();
+            const selectedPage = document.getElementById('page-select').value;
+            parent.postMessage({ pluginMessage: { type: 'refresh-analysis', selectedPage: selectedPage } }, '*');
+        }
+
+        function generateSummary() {
+            document.getElementById('action-status').textContent = 'Generating summary frame...';
+            parent.postMessage({ pluginMessage: { type: 'generate-summary' } }, '*');
+        }
+
+        function exportData() {
+            document.getElementById('action-status').textContent = 'Exporting data...';
+            parent.postMessage({ pluginMessage: { type: 'export-csv' } }, '*');
+        }
+
+        function testUI() {
+            console.log('🧪 Testing UI elements...');
+            const testData = {
+                totalComponents: 42,
+                healthScore: 85,
+                missingStyles: 0,
+                missingVariables: 8,
+                componentSets: 12,
+                individualComponents: 30,
+                detachedComponents: 0
+            };
+            updateMetrics(testData);
+            document.getElementById('action-status').textContent = 'UI Test Complete - Check metrics above!';
+        }
+
+        function updateMetrics(data) {
+            currentData = data;
+            
+            // Debug logging
+            console.log('📊 UI received metrics data:', data);
+            console.log('  - Total Components:', data.totalComponents);
+            console.log('  - Health Score:', data.healthScore);
+            console.log('  - Missing Styles:', data.missingStyles);
+            console.log('  - Missing Variables:', data.missingVariables);
+            
+            // Check if elements exist
+            const totalComponentsEl = document.getElementById('total-components');
+            const healthScoreEl = document.getElementById('health-score');
+            const missingStylesEl = document.getElementById('missing-styles');
+            const missingVariablesEl = document.getElementById('missing-variables');
+            const metricsEl = document.getElementById('metrics');
+            
+            console.log('📊 UI Elements found:', {
+                totalComponents: !!totalComponentsEl,
+                healthScore: !!healthScoreEl,
+                missingStyles: !!missingStylesEl,
+                missingVariables: !!missingVariablesEl,
+                metrics: !!metricsEl
+            });
+            
+            if (totalComponentsEl) totalComponentsEl.textContent = data.totalComponents;
+            if (healthScoreEl) healthScoreEl.textContent = data.healthScore + '%';
+            if (missingStylesEl) missingStylesEl.textContent = data.missingStyles;
+            if (missingVariablesEl) missingVariablesEl.textContent = data.missingVariables;
+            if (metricsEl) metricsEl.style.display = 'grid';
+            
+            // Update component breakdown
+            if (data.componentSets !== undefined && data.individualComponents !== undefined) {
+                document.getElementById('component-sets').textContent = data.componentSets + ' Sets';
+                document.getElementById('individual-components').textContent = data.individualComponents + ' Individual';
+                document.getElementById('component-breakdown').style.display = 'block';
+                
+                // Show detached components if any
+                if (data.detachedComponents > 0) {
+                    document.getElementById('detached-components').textContent = data.detachedComponents + ' Detached';
+                    document.getElementById('detached-components').style.display = 'block';
+                }
+            }
+
+            // Update health score color and add fun messages
+            const healthElement = document.getElementById('health-score');
+            if (data.healthScore >= 80) {
+                healthElement.style.color = '#28a745';
+                // Add a fun message for high health scores
+                const healthMessages = [
+                    '🎉 Excellent!',
+                    '🚀 Outstanding!',
+                    '✨ Amazing!',
+                    '🏆 Perfect!',
+                    '💎 Brilliant!'
+                ];
+                const randomHealthMessage = healthMessages[Math.floor(Math.random() * healthMessages.length)];
+                healthElement.title = `${randomHealthMessage} Your design system is in great shape!`;
+            } else if (data.healthScore >= 60) {
+                healthElement.style.color = '#ffc107';
+                healthElement.title = 'Good progress! Keep improving your design system.';
+            } else {
+                healthElement.style.color = '#dc3545';
+                healthElement.title = 'Your design system needs some attention.';
+            }
+
+            // Update EDS token compliance metrics
+            if (data.tokenCompliance) {
+                document.getElementById('eds-compliance').textContent = data.tokenCompliance.overall + '%';
+                document.getElementById('color-compliance').textContent = data.tokenCompliance.color + '%';
+                document.getElementById('spacing-compliance').textContent = data.tokenCompliance.spacing + '%';
+                document.getElementById('radius-compliance').textContent = data.tokenCompliance.radius + '%';
+                document.getElementById('token-metrics').style.display = 'grid';
+                
+                // Show EDS recommendations
+                updateEDSRecommendations(data.tokenCompliance);
+            }
+        }
+
+        function updateEDSRecommendations(tokenCompliance) {
+            const container = document.getElementById('eds-recommendations');
+            const section = document.getElementById('eds-section');
+            
+            if (tokenCompliance.recommendations && tokenCompliance.recommendations.length > 0) {
+                let html = '<div style="font-size: 11px; line-height: 1.4;">';
+                html += '<div style="color: #00a0ff; font-weight: 600; margin-bottom: 8px;">🎯 Top Recommendations:</div>';
+                
+                tokenCompliance.recommendations.slice(0, 5).forEach((rec, index) => {
+                    html += `<div style="margin-bottom: 6px; padding-left: 8px;">• ${rec}</div>`;
+                });
+                
+                if (tokenCompliance.issues && tokenCompliance.issues.length > 0) {
+                    html += '<div style="color: #f79009; font-weight: 600; margin: 12px 0 8px 0;">⚠️ Common Issues:</div>';
+                    tokenCompliance.issues.slice(0, 3).forEach((issue, index) => {
+                        html += `<div style="margin-bottom: 6px; padding-left: 8px; color: #ffc107;">• ${issue}</div>`;
+                    });
+                }
+                
+                html += '</div>';
+                container.innerHTML = html;
+                section.style.display = 'block';
+            }
+        }
+
+        function updateIssues(missingInfo) {
+            const issuesContent = document.getElementById('issues-content');
+            
+            // Debug logging
+            console.log('🔍 UI received missing info:', missingInfo);
+            if (missingInfo.length > 0) {
+                console.log('🔍 First component details:', missingInfo[0]);
+                console.log('🔍 First component missingDetails:', missingInfo[0].missingDetails);
+                console.log('🔍 All component keys:', Object.keys(missingInfo[0]));
+            }
+            
+            // Temporary: Show raw data structure for debugging
+            if (missingInfo.length > 0) {
+                const debugInfo = document.createElement('div');
+                debugInfo.style.cssText = 'background: #1a1a1a; padding: 10px; margin: 10px 0; border-radius: 4px; font-family: monospace; font-size: 10px; color: #fff;';
+                debugInfo.innerHTML = `<strong>DEBUG - Raw Data Structure:</strong><br>${JSON.stringify(missingInfo[0], null, 2)}`;
+                issuesContent.appendChild(debugInfo);
+            }
+            
+            if (missingInfo.length === 0) {
+                const positiveMessages = [
+                    '🎉 Perfect! Your design system is absolutely flawless!',
+                    '🚀 Outstanding! Zero issues detected - you\'re ready to ship!',
+                    '✨ Incredible! Your design system is cleaner than a whistle!',
+                    '🏆 Amazing! No issues found - your design system is production-ready!',
+                    '💎 Brilliant! Your design system is as polished as a diamond!',
+                    '🎯 Perfect score! Your design system is bulletproof!',
+                    '🌟 Spectacular! Your design system is absolutely pristine!',
+                    '🔥 Flawless! Your design system is on fire (in the best way)!',
+                    '⚡ Lightning fast! Your design system is optimized to perfection!',
+                    '🎨 Masterpiece! Your design system is a work of art!'
+                ];
+                
+                const randomMessage = positiveMessages[Math.floor(Math.random() * positiveMessages.length)];
+                issuesContent.innerHTML = `<div class="status success">${randomMessage}</div>`;
+                return;
+            }
+
+            let html = '<div class="component-list">';
+            missingInfo.slice(0, 10).forEach(component => {
+                // Debug logging for each component
+                console.log(`🔍 Processing component: ${component.name}`);
+                console.log(`  - hasVariables: ${component.hasVariables}`);
+                console.log(`  - hasStyles: ${component.hasStyles}`);
+                console.log(`  - missingDetails:`, component.missingDetails);
+                
+                // Component-level single message only (no per-property spam)
+                const issues = [];
+                if (!component.hasVariables) {
+                    issues.push('❌ Variables: Variables missing or non-compliant');
+                }
+                
+                console.log(`  - Final issues array:`, issues);
+
+                // Add component type and detached status
+                let typeIcon = '';
+                let typeLabel = '';
+                if (component.componentType) {
+                    if (component.componentType === 'Component Set') {
+                        typeIcon = '📦';
+                        typeLabel = 'Set';
+                    } else if (component.componentType === 'Standalone Component') {
+                        typeIcon = '🔧';
+                        typeLabel = 'Individual';
+                    } else if (component.componentType === 'Main Component') {
+                        typeIcon = '⭐';
+                        typeLabel = 'Main';
+                    }
+                }
+                
+                const detachedLabel = component.isDetached ? ' <span style="color: #ff6b6b;">(Detached)</span>' : '';
+
+                html += `
+                    <div class="component-item" onclick="navigateToComponent('${component.id}')" style="cursor: pointer;">
+                        <div class="component-name">
+                            ${typeIcon} ${component.name}${detachedLabel}
+                            <span style="font-size: 10px; color: #999; margin-left: 8px;">${typeLabel}</span>
+                        </div>
+                        <div class="component-issues">
+                            ${issues.map(issue => `<div class="issue-detail">${issue}</div>`).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            if (missingInfo.length > 10) {
+                html += `<div class="component-item">... and ${missingInfo.length - 10} more components</div>`;
+            }
+            
+            html += '</div>';
+            issuesContent.innerHTML = html;
+        }
+
+        function downloadFile(content, filename, contentType) {
+            const blob = new Blob([content], { type: contentType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Message handling
+        window.onmessage = (event) => {
+            const message = event.data.pluginMessage;
+            if (!message) return;
+
+            switch (message.type) {
+                case 'pages-loaded':
+                    // Populate page dropdown
+                    const pageSelect = document.getElementById('page-select');
+                    pageSelect.innerHTML = '<option value="all">All Pages</option>';
+                    message.pages.forEach(page => {
+                        const option = document.createElement('option');
+                        option.value = page.id;
+                        option.textContent = page.name;
+                        pageSelect.appendChild(option);
+                    });
+                    break;
+
+                case 'analysis-progress':
+                    // Show progress during analysis
+                    const progressText = `Analyzing page ${message.current}/${message.total}: ${message.pageName} (${message.componentsFound} components found)`;
+                    document.getElementById('action-status').textContent = progressText;
+                    break;
+
+                case 'analysis-complete':
+                    // Clear countdown timer
+                    if (window.analysisCountdown) {
+                        clearInterval(window.analysisCountdown);
+                        window.analysisCountdown = null;
+                    }
+                    
+                    updateMetrics(message.data);
+                    setButtonLoading('analyze-btn', false);
+                    
+                    // Show refresh button after analysis
+                    document.getElementById('refresh-btn').style.display = 'inline-block';
+                    
+                    // Also get missing info
+                    parent.postMessage({ pluginMessage: { type: 'get-missing-info' } }, '*');
+                    break;
+
+                case 'missing-info':
+                    updateIssues(message.data);
+                    break;
+
+                case 'summary-generated':
+                    document.getElementById('action-status').textContent = '✅ Summary frame created in your Figma file!';
+                    break;
+
+                case 'csv-export':
+                    downloadFile(message.data, 'ds-analytics.csv', 'text/csv');
+                    document.getElementById('action-status').textContent = '✅ CSV exported successfully!';
+                    break;
+
+                case 'component-updated':
+                    // Manual component update only
+                    updateMetrics(message.health);
+                    updateIssues(message.issues);
+                    document.getElementById('action-status').textContent = '✅ Component updated successfully!';
+                    setButtonLoading('refresh-btn', false);
+                    break;
+
+                case 'analysis-refreshed':
+                    // Manual refresh only
+                    updateMetrics(message.health);
+                    updateIssues(message.issues);
+                    document.getElementById('action-status').textContent = '🔄 Analysis refreshed successfully!';
+                    setButtonLoading('refresh-btn', false);
+                    break;
+
+                case 'error':
+                    // Clear countdown timer on error
+                    if (window.analysisCountdown) {
+                        clearInterval(window.analysisCountdown);
+                        window.analysisCountdown = null;
+                    }
+                    
+                    showError(message.message);
+                    setButtonLoading('analyze-btn', false);
+                    setButtonLoading('refresh-btn', false);
+                    document.getElementById('action-status').textContent = '❌ ' + message.message;
+                    break;
+            }
+        };
+
+        // Close button
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
+            }
+        });
+    </script>
+</body>
+</html>

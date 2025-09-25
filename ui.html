@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DS Analytics</title>
+
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #1e1e1e;
+            color: white;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Layout */
+        .h-screen { height: 100vh; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .flex-1 { flex: 1; }
+        .space-x-1 > * + * { margin-left: 0.25rem; }
+        .space-x-4 > * + * { margin-left: 1rem; }
+        .space-y-3 > * + * { margin-top: 0.75rem; }
+        .space-y-4 > * + * { margin-top: 1rem; }
+        .grid { display: grid; }
+        .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
+        .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
+        
+        /* Colors */
+        .bg-figma-dark { background-color: #1e1e1e; }
+        .bg-figma-darker { background-color: #161616; }
+        .bg-figma-blue { background-color: #18a0fb; }
+        .bg-figma-green { background-color: #4caf50; }
+        .bg-blue-600 { background-color: #2563eb; }
+        .bg-green-600 { background-color: #16a34a; }
+        .bg-gray-600 { background-color: #4b5563; }
+        .bg-gray-700 { background-color: #374151; }
+        .bg-gray-800 { background-color: #1f2937; }
+        .bg-red-900 { background-color: #7f1d1d; }
+        .text-white { color: white; }
+        .text-figma-blue { color: #18a0fb; }
+        .text-figma-green { color: #4caf50; }
+        .text-figma-yellow { color: #ff9800; }
+        .text-figma-red { color: #f44336; }
+        .text-gray-300 { color: #d1d5db; }
+        .text-gray-400 { color: #9ca3af; }
+        .text-gray-500 { color: #6b7280; }
+        .text-red-200 { color: #fecaca; }
+        
+        /* Border */
+        .border { border-width: 1px; }
+        .border-b { border-bottom-width: 1px; }
+        .border-t { border-top-width: 1px; }
+        .border-gray-700 { border-color: #374151; }
+        .border-red-700 { border-color: #b91c1c; }
+        .rounded-lg { border-radius: 0.5rem; }
+        
+        /* Spacing */
+        .p-2 { padding: 0.5rem; }
+        .p-3 { padding: 0.75rem; }
+        .p-4 { padding: 1rem; }
+        .p-6 { padding: 1.5rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+        .py-12 { padding-top: 3rem; padding-bottom: 3rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .mt-1 { margin-top: 0.25rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-3 { margin-top: 0.75rem; }
+        
+        /* Typography */
+        .text-xs { font-size: 0.75rem; }
+        .text-sm { font-size: 0.875rem; }
+        .text-lg { font-size: 1.125rem; }
+        .text-xl { font-size: 1.25rem; }
+        .text-2xl { font-size: 1.5rem; }
+        .font-medium { font-weight: 500; }
+        .font-semibold { font-weight: 600; }
+        .font-bold { font-weight: 700; }
+        .text-center { text-align: center; }
+        
+        /* Positioning */
+        .justify-between { justify-content: space-between; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        
+        /* Effects */
+        .opacity-50 { opacity: 0.5; }
+        .opacity-80 { opacity: 0.8; }
+        .overflow-auto { overflow: auto; }
+        .transition-colors { transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out; }
+        
+        /* Interactive */
+        button { cursor: pointer; border: none; outline: none; }
+        button:hover { opacity: 0.9; }
+        button:disabled { opacity: 0.5; pointer-events: none; }
+        
+        /* Custom classes */
+        .tab-active { background-color: #18a0fb; color: white; }
+        .tab-inactive { color: #8e8e8e; }
+        .tab-inactive:hover { color: white; background-color: #374151; }
+        .metric-card { padding: 1rem; border-radius: 0.5rem; border: 1px solid; }
+        .metric-blue { background-color: #1e3a8a; border-color: #3b82f6; color: #dbeafe; }
+        .metric-green { background-color: #14532d; border-color: #16a34a; color: #dcfce7; }
+        .metric-yellow { background-color: #92400e; border-color: #f59e0b; color: #fef3c7; }
+        .metric-red { background-color: #991b1b; border-color: #ef4444; color: #fee2e2; }
+        .loading { opacity: 0.5; pointer-events: none; }
+        .hidden { display: none; }
+        .component-item { background: #374151; padding: 1rem; border-radius: 0.5rem; margin-bottom: 0.5rem; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        .status-good { background-color: #4caf50; }
+        .status-missing { background-color: #f44336; }
+        
+        @media (min-width: 768px) {
+            .md\\:grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="h-screen flex flex-col">
+        <!-- Header -->
+        <div class="bg-figma-darker p-4 border-b border-gray-700">
+            <h1 class="text-xl font-semibold text-figma-blue">Design System Analytics</h1>
+            <p class="text-sm text-gray-400 mt-1">Analyze and maintain your design system</p>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="bg-figma-darker border-b border-gray-700">
+            <nav class="flex space-x-1 p-2">
+                <button id="tab-overview" class="px-4 py-2 rounded-lg text-sm font-medium transition-colors tab-active">
+                    📊 Overview
+                </button>
+                <button id="tab-missing-info" class="px-4 py-2 rounded-lg text-sm font-medium transition-colors tab-inactive">
+                    ⚠️ Missing Info
+                </button>
+                <button id="tab-usage-analytics" class="px-4 py-2 rounded-lg text-sm font-medium transition-colors tab-inactive">
+                    📈 Usage Analytics
+                </button>
+                <button id="tab-summary" class="px-4 py-2 rounded-lg text-sm font-medium transition-colors tab-inactive">
+                    📋 Summary
+                </button>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-auto p-6">
+            <div id="error-message" class="hidden mb-4 p-4 bg-red-900 border border-red-700 rounded-lg">
+                <p id="error-text" class="text-red-200"></p>
+            </div>
+
+            <!-- Overview Tab -->
+            <div id="overview-tab" class="tab-content">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Library Overview</h2>
+                    <button id="analyze-btn" class="px-6 py-2 bg-figma-blue hover:bg-blue-600 disabled:opacity-50 rounded-lg font-medium transition-colors">
+                        Analyze Library
+                    </button>
+                </div>
+
+                <div id="metrics-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 hidden">
+                    <div class="metric-card metric-blue">
+                        <h3 class="text-sm font-medium opacity-80">Total Components</h3>
+                        <p id="total-components" class="text-2xl font-bold mt-1">0</p>
+                    </div>
+                    <div class="metric-card metric-yellow">
+                        <h3 class="text-sm font-medium opacity-80">Missing Styles</h3>
+                        <p id="missing-styles" class="text-2xl font-bold mt-1">0</p>
+                    </div>
+                    <div class="metric-card metric-red">
+                        <h3 class="text-sm font-medium opacity-80">Missing Variables</h3>
+                        <p id="missing-variables" class="text-2xl font-bold mt-1">0</p>
+                    </div>
+                    <div class="metric-card metric-green">
+                        <h3 class="text-sm font-medium opacity-80">Health Score</h3>
+                        <p id="health-score" class="text-2xl font-bold mt-1">0%</p>
+                    </div>
+                </div>
+
+                <div class="bg-figma-darker rounded-lg p-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">Components by Page</h3>
+                        <button id="refresh-components-btn" class="px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg text-sm transition-colors">
+                            Refresh
+                        </button>
+                    </div>
+                    <div id="components-by-page" class="text-gray-400 text-center py-8">
+                        Click "Analyze Library" to see components by page
+                    </div>
+                </div>
+            </div>
+
+            <!-- Missing Info Tab -->
+            <div id="missing-info-tab" class="tab-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Missing Information</h2>
+                    <button id="refresh-missing-btn" class="px-4 py-2 bg-figma-blue hover:bg-blue-600 rounded-lg font-medium transition-colors">
+                        Refresh
+                    </button>
+                </div>
+                <div id="missing-info-content">
+                    <p class="text-gray-400 text-center py-8">Click "Refresh" to check for missing information</p>
+                </div>
+            </div>
+
+            <!-- Usage Analytics Tab -->
+            <div id="usage-analytics-tab" class="tab-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Usage Analytics</h2>
+                    <button id="get-analytics-btn" class="px-4 py-2 bg-figma-blue hover:bg-blue-600 rounded-lg font-medium transition-colors">
+                        Get Analytics
+                    </button>
+                </div>
+                <div id="analytics-content">
+                    <p class="text-gray-400 text-center py-8">Click "Get Analytics" to fetch component usage data</p>
+                </div>
+            </div>
+
+            <!-- Summary Tab -->
+            <div id="summary-tab" class="tab-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Summary & Export</h2>
+                    <button id="generate-summary-btn" class="px-6 py-2 bg-figma-green hover:bg-green-600 disabled:opacity-50 rounded-lg font-medium transition-colors">
+                        Generate Summary Frame
+                    </button>
+                </div>
+
+                <div id="summary-health" class="bg-figma-darker rounded-lg p-6 mb-6 hidden">
+                    <h3 class="text-xl font-semibold mb-4">Library Health Summary</h3>
+                    <div id="health-details" class="space-y-4"></div>
+                </div>
+
+                <div class="bg-figma-darker rounded-lg p-6">
+                    <h3 class="text-lg font-semibold mb-4">Export Options</h3>
+                    <div class="flex space-x-4">
+                        <button id="export-csv-btn" class="px-6 py-3 bg-gray-600 hover:bg-gray-700 rounded-lg font-medium transition-colors">
+                            Export CSV
+                        </button>
+                        <button id="export-json-btn" class="px-6 py-3 bg-gray-600 hover:bg-gray-700 rounded-lg font-medium transition-colors">
+                            Export JSON
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-3">
+                        Export your design system analytics for further analysis or reporting
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="bg-figma-darker p-4 border-t border-gray-700 flex justify-between items-center">
+            <div id="health-indicator" class="text-sm text-gray-400">Ready to analyze</div>
+            <button id="close-btn" class="px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg text-sm font-medium transition-colors">
+                Close
+            </button>
+        </div>
+    </div>
+
+<script>
+        // Global state
+        let currentTab = 'overview';
+        let libraryHealth = null;
+
+        // DOM elements
+        const tabs = {
+            overview: document.getElementById('tab-overview'),
+            'missing-info': document.getElementById('tab-missing-info'),
+            'usage-analytics': document.getElementById('tab-usage-analytics'),
+            summary: document.getElementById('tab-summary')
+        };
+
+        const tabContents = {
+            overview: document.getElementById('overview-tab'),
+            'missing-info': document.getElementById('missing-info-tab'),
+            'usage-analytics': document.getElementById('usage-analytics-tab'),
+            summary: document.getElementById('summary-tab')
+        };
+
+        // Utility functions
+        function showError(message) {
+            document.getElementById('error-message').classList.remove('hidden');
+            document.getElementById('error-text').textContent = message;
+        }
+
+        function hideError() {
+            document.getElementById('error-message').classList.add('hidden');
+        }
+
+        function setLoading(buttonId, isLoading) {
+            const button = document.getElementById(buttonId);
+            if (isLoading) {
+                button.classList.add('loading');
+                button.disabled = true;
+                button.textContent = 'Loading...';
+            } else {
+                button.classList.remove('loading');
+                button.disabled = false;
+                const buttonTexts = {
+                    'analyze-btn': 'Analyze Library',
+                    'generate-summary-btn': 'Generate Summary Frame'
+                };
+                if (buttonTexts[buttonId]) {
+                    button.textContent = buttonTexts[buttonId];
+                }
+            }
+        }
+
+        function switchTab(tabName) {
+            Object.keys(tabs).forEach(key => {
+                if (key === tabName) {
+                    tabs[key].classList.remove('tab-inactive');
+                    tabs[key].classList.add('tab-active');
+                } else {
+                    tabs[key].classList.remove('tab-active');
+                    tabs[key].classList.add('tab-inactive');
+                }
+            });
+
+            Object.keys(tabContents).forEach(key => {
+                if (key === tabName) {
+                    tabContents[key].classList.remove('hidden');
+                } else {
+                    tabContents[key].classList.add('hidden');
+                }
+            });
+            currentTab = tabName;
+        }
+
+        function updateMetrics(health) {
+            document.getElementById('total-components').textContent = health.totalComponents;
+            document.getElementById('missing-styles').textContent = health.missingStyles;
+            document.getElementById('missing-variables').textContent = health.missingVariables;
+            document.getElementById('health-score').textContent = health.healthScore + '%';
+            document.getElementById('metrics-grid').classList.remove('hidden');
+            document.getElementById('health-indicator').textContent = `Health Score: ${health.healthScore}%`;
+        }
+
+        function updateComponentsByPage(data) {
+            const container = document.getElementById('components-by-page');
+            if (Object.keys(data).length === 0) {
+                container.innerHTML = '<p class="text-gray-400 text-center py-8">No components found</p>';
+                return;
+            }
+
+            let html = '<div class="space-y-3">';
+            Object.entries(data).forEach(([pageName, components]) => {
+                html += `
+                    <div class="flex justify-between items-center p-3 bg-gray-800 rounded-lg">
+                        <span class="font-medium">${pageName}</span>
+                        <span class="text-figma-blue font-semibold">${components.length} components</span>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function updateMissingInfo(data) {
+            const container = document.getElementById('missing-info-content');
+            if (data.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12">
+                        <p class="text-gray-400 text-lg">No components with missing information found!</p>
+                        <p class="text-gray-500 mt-2">Your design system is well-maintained.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '<div class="space-y-4">';
+            data.forEach(component => {
+                html += `
+                    <div class="component-item">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-semibold text-figma-blue">${component.name}</h3>
+                            <span class="text-sm text-gray-400">${component.pageName}</span>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+                            <div class="flex items-center">
+                                <span class="status-dot ${component.hasVariables ? 'status-good' : 'status-missing'}"></span>
+                                <span class="${component.hasVariables ? 'text-gray-400' : 'text-figma-red'}">Variables</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="status-dot ${component.hasStyles ? 'status-good' : 'status-missing'}"></span>
+                                <span class="${component.hasStyles ? 'text-gray-400' : 'text-figma-red'}">Styles</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="status-dot ${component.hasDescription ? 'status-good' : 'status-missing'}"></span>
+                                <span class="${component.hasDescription ? 'text-gray-400' : 'text-figma-red'}">Description</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="status-dot ${component.hasPrototypeLinks ? 'status-good' : 'status-missing'}"></span>
+                                <span class="${component.hasPrototypeLinks ? 'text-gray-400' : 'text-figma-red'}">Prototype Links</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function updateAnalytics(data) {
+            const container = document.getElementById('analytics-content');
+            if (!data.componentUsage || Object.keys(data.componentUsage).length === 0) {
+                container.innerHTML = '<p class="text-gray-400 text-center py-8">No usage data available</p>';
+                return;
+            }
+
+            let html = `
+                <div class="bg-figma-darker rounded-lg p-4">
+                    <h3 class="text-lg font-semibold mb-4">Component Usage</h3>
+                    <div class="space-y-3">
+            `;
+
+            Object.entries(data.componentUsage).slice(0, 10).forEach(([componentId, usage]) => {
+                html += `
+                    <div class="flex justify-between items-center p-3 bg-gray-800 rounded-lg">
+                        <span class="text-sm text-gray-300">${componentId}</span>
+                        <span class="text-figma-green font-semibold">${usage} uses</span>
+                    </div>
+                `;
+            });
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+        }
+
+        function updateSummaryHealth(health) {
+            if (!health) return;
+
+            const container = document.getElementById('summary-health');
+            const details = document.getElementById('health-details');
+            
+            const getHealthColor = (score) => {
+                if (score >= 80) return 'text-figma-green';
+                if (score >= 60) return 'text-figma-yellow';
+                return 'text-figma-red';
+            };
+
+            details.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <span>Total Components:</span>
+                    <span class="font-semibold text-figma-blue">${health.totalComponents}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span>Health Score:</span>
+                    <span class="font-semibold ${getHealthColor(health.healthScore)}">${health.healthScore}%</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span>Missing Styles:</span>
+                    <span class="font-semibold text-figma-yellow">${health.missingStyles}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span>Missing Variables:</span>
+                    <span class="font-semibold text-figma-red">${health.missingVariables}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span>Missing Descriptions:</span>
+                    <span class="font-semibold text-figma-yellow">${health.missingDescriptions}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span>Missing Prototype Links:</span>
+                    <span class="font-semibold text-figma-yellow">${health.missingPrototypeLinks}</span>
+                </div>
+            `;
+            
+            container.classList.remove('hidden');
+        }
+
+        function downloadFile(content, filename, contentType) {
+            const blob = new Blob([content], { type: contentType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Event listeners
+        Object.keys(tabs).forEach(tabName => {
+            tabs[tabName].addEventListener('click', () => switchTab(tabName));
+        });
+
+        document.getElementById('analyze-btn').addEventListener('click', () => {
+            setLoading('analyze-btn', true);
+            hideError();
+            parent.postMessage({ pluginMessage: { type: 'analyze-library' } }, '*');
+        });
+
+        document.getElementById('refresh-components-btn').addEventListener('click', () => {
+            parent.postMessage({ pluginMessage: { type: 'get-components-by-page' } }, '*');
+        });
+
+        document.getElementById('refresh-missing-btn').addEventListener('click', () => {
+            parent.postMessage({ pluginMessage: { type: 'get-missing-info' } }, '*');
+        });
+
+        document.getElementById('get-analytics-btn').addEventListener('click', () => {
+            parent.postMessage({ pluginMessage: { type: 'get-analytics' } }, '*');
+        });
+
+        document.getElementById('generate-summary-btn').addEventListener('click', () => {
+            setLoading('generate-summary-btn', true);
+            parent.postMessage({ pluginMessage: { type: 'generate-summary' } }, '*');
+        });
+
+        document.getElementById('export-csv-btn').addEventListener('click', () => {
+            parent.postMessage({ pluginMessage: { type: 'export-csv' } }, '*');
+        });
+
+        document.getElementById('export-json-btn').addEventListener('click', () => {
+            parent.postMessage({ pluginMessage: { type: 'export-json' } }, '*');
+        });
+
+        document.getElementById('close-btn').addEventListener('click', () => {
+            parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
+        });
+
+        // Message handling
+        window.onmessage = (event) => {
+            const message = event.data.pluginMessage;
+            if (!message) return;
+
+            switch (message.type) {
+                case 'analysis-complete':
+                    libraryHealth = message.data;
+                    updateMetrics(libraryHealth);
+                    updateSummaryHealth(libraryHealth);
+                    setLoading('analyze-btn', false);
+                    break;
+
+                case 'components-by-page':
+                    updateComponentsByPage(message.data);
+                    break;
+
+                case 'missing-info':
+                    updateMissingInfo(message.data);
+                    break;
+
+                case 'analytics':
+                    updateAnalytics(message.data);
+                    break;
+
+                case 'summary-generated':
+                    setLoading('generate-summary-btn', false);
+                    break;
+
+                case 'csv-export':
+                    downloadFile(message.data, 'ds-analytics.csv', 'text/csv');
+                    break;
+
+                case 'json-export':
+                    downloadFile(message.data, 'ds-analytics.json', 'application/json');
+                    break;
+
+                case 'error':
+                    showError(message.message);
+                    setLoading('analyze-btn', false);
+                    setLoading('generate-summary-btn', false);
+                    break;
+            }
+        };
+</script>
+</body>
+</html>

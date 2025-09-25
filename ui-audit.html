@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>DS Analytics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            background: #0d1117;
+            color: #e6edf3;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        
+        .container {
+            padding: 20px;
+            max-width: 400px;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding: 16px;
+            background: linear-gradient(135deg, #1f6feb 0%, #0969da 100%);
+            border-radius: 12px;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        /* Audit Button */
+        .audit-section {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        
+        .audit-btn {
+            background: linear-gradient(135deg, #238636 0%, #2ea043 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        .audit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+        }
+        
+        .audit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* Score Card */
+        .score-card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .score-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        
+        .score-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+        
+        .overall-score {
+            background: #238636;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        
+        .score-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .score-item {
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .score-value {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .score-label {
+            font-size: 11px;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        /* EDS Compliance */
+        .eds-compliance {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .eds-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .eds-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #0969da 0%, #1f6feb 100%);
+            border-radius: 6px;
+            margin-right: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .eds-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+        
+        .compliance-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .compliance-item {
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 6px;
+            padding: 8px;
+            text-align: center;
+        }
+        
+        .compliance-value {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .compliance-label {
+            font-size: 10px;
+            color: #8b949e;
+        }
+        
+        /* Issues Section */
+        .issues-section {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .section-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        
+        .warning-icon {
+            background: #9a6700;
+            color: #f1c40f;
+        }
+        
+        .success-icon {
+            background: #1a7f37;
+            color: #2ea043;
+        }
+        
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+        
+        .issues-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .load-more-btn {
+            background: #238636;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            margin: 12px auto;
+            display: block;
+            transition: background 0.2s ease;
+        }
+        
+        .load-more-btn:hover {
+            background: #2ea043;
+        }
+        
+        .load-more-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        
+        .issues-summary {
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            font-size: 11px;
+            color: #8b949e;
+            text-align: center;
+        }
+        
+        .issues-filter {
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .issues-filter input {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+            padding: 4px 8px;
+            color: #e6edf3;
+            font-size: 11px;
+            flex: 1;
+        }
+        
+        .issues-filter input::placeholder {
+            color: #8b949e;
+        }
+        
+        .filter-badge {
+            background: #238636;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            cursor: pointer;
+        }
+        
+        .filter-badge:hover {
+            background: #2ea043;
+        }
+        
+        .issue-item {
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        
+        .issue-item:hover {
+            background: #161b22;
+            border-color: #58a6ff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(88, 166, 255, 0.15);
+        }
+        
+        .issue-item:active {
+            transform: translateY(0);
+        }
+        
+        .issue-item.clickable {
+            border-left: 4px solid #58a6ff;
+        }
+        
+        .issue-item.clickable:hover {
+            border-left-color: #1f6feb;
+        }
+        
+        .issue-item .click-hint {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 10px;
+            color: #58a6ff;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .issue-item:hover .click-hint {
+            opacity: 1;
+        }
+        
+        .issue-component {
+            font-weight: 500;
+            color: #58a6ff;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+        
+        .issue-description {
+            font-size: 11px;
+            color: #8b949e;
+            line-height: 1.3;
+        }
+        
+        .issue-badge {
+            display: inline-block;
+            background: #9a6700;
+            color: #f1c40f;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-right: 4px;
+            margin-top: 4px;
+        }
+        
+        /* Recommendations */
+        .recommendations {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .recommendation-item {
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-left: 3px solid #2ea043;
+        }
+        
+        .recommendation-text {
+            font-size: 11px;
+            color: #e6edf3;
+            line-height: 1.4;
+        }
+        
+        .token-highlight {
+            background: #0969da;
+            color: white;
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+        
+        /* Actions */
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .action-btn {
+            background: #21262d;
+            color: #e6edf3;
+            border: 1px solid #30363d;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .action-btn:hover {
+            background: #30363d;
+            border-color: #484f58;
+        }
+        
+        .action-btn.primary {
+            background: #0969da;
+            border-color: #0969da;
+            color: white;
+        }
+        
+        .action-btn.primary:hover {
+            background: #0860ca;
+        }
+        
+
+        .action-btn.visual {
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            border-color: #7c3aed;
+            color: white;
+        }
+        
+        .action-btn.visual:hover {
+            background: linear-gradient(135deg, #6d28d9 0%, #9333ea 100%);
+        }
+        
+        .action-btn.navigate {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            border-color: #059669;
+            color: white;
+        }
+        .action-btn.navigate:hover {
+            background: linear-gradient(135deg, #047857 0%, #059669 100%);
+        }
+        
+        /* Status */
+        .status {
+            text-align: center;
+            padding: 40px 20px;
+            color: #8b949e;
+        }
+        
+        .status-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+        
+        .status-text {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .status-subtext {
+            font-size: 12px;
+            color: #6e7681;
+        }
+        
+        /* Loading */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #30363d;
+            border-top: 2px solid #58a6ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Color classes */
+        .text-green { color: #2ea043; }
+        .text-yellow { color: #f1c40f; }
+        .text-red { color: #f85149; }
+        .text-blue { color: #58a6ff; }
+        
+        .bg-green { background-color: #1a7f37; }
+        .bg-yellow { background-color: #9a6700; }
+        .bg-red { background-color: #da3633; }
+        .bg-blue { background-color: #0969da; }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #161b22;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #30363d;
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #484f58;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎨 Design System Audit</h1>
+            <p>Analyze your design system for consistency and best practices</p>
+        </div>
+        
+        <!-- Audit Button -->
+        <div class="audit-section">
+            <div style="margin-bottom: 10px;">
+                <div style="font-size:12px;color:#8b949e;display:block;text-align:left;margin-bottom:6px;">
+                    🎯 Theme will be auto-detected from your file
+                </div>
+            </div>
+            <button id="audit-btn" class="audit-btn" onclick="runAudit()">
+                Run Design System Audit
+            </button>
+        </div>
+        
+        <!-- Overall Score -->
+        <div id="score-card" class="score-card">
+            <div class="score-header">
+                <div class="score-title">System Health</div>
+                <div id="overall-score" class="overall-score">0%</div>
+            </div>
+            
+            <div class="score-grid">
+                <div class="score-item">
+                    <div id="total-components" class="score-value text-blue">0</div>
+                    <div class="score-label">Components</div>
+                </div>
+                <div class="score-item">
+                    <div id="health-score" class="score-value text-green">0%</div>
+                    <div class="score-label">Health Score</div>
+                </div>
+                <div class="score-item">
+                    <div id="missing-styles" class="score-value text-yellow">0</div>
+                    <div class="score-label">Missing Styles</div>
+                </div>
+                <div class="score-item">
+                    <div id="missing-variables" class="score-value text-red">0</div>
+                    <div class="score-label">Missing Variables</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- EDS Compliance -->
+        <div id="eds-compliance" class="eds-compliance">
+            <div class="eds-header">
+                <div class="eds-icon">EDS</div>
+                <div class="eds-title">Token Compliance</div>
+            </div>
+            
+            <div class="compliance-grid">
+                <div class="compliance-item">
+                    <div id="color-compliance" class="compliance-value text-blue">0%</div>
+                    <div class="compliance-label">Colors</div>
+                </div>
+                <div class="compliance-item">
+                    <div id="spacing-compliance" class="compliance-value text-green">0%</div>
+                    <div class="compliance-label">Spacing</div>
+                </div>
+                <div class="compliance-item">
+                    <div id="radius-compliance" class="compliance-value text-yellow">0%</div>
+                    <div class="compliance-label">Radius</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Issues -->
+        <div id="issues-section" class="issues-section">
+            <div class="section-header">
+                <div class="section-icon warning-icon">⚠</div>
+                <div class="section-title">Issues Found</div>
+            </div>
+            <div id="issues-content">
+                <div class="status">
+                    <div class="status-icon">🔍</div>
+                    <div class="status-text">Ready to analyze</div>
+                    <div class="status-subtext">Click "Run Audit" to start scanning your design system</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recommendations -->
+        <div id="recommendations" class="recommendations">
+            <div class="section-header">
+                <div class="section-icon success-icon">💡</div>
+                <div class="section-title">EDS Recommendations</div>
+            </div>
+            <div id="recommendations-content"></div>
+        </div>
+        
+        <!-- Actions -->
+        <div class="actions">
+            <button class="action-btn primary" onclick="generateSummary()">Generate Report</button>
+            <button class="action-btn visual" onclick="generateVisualReport()">📊 Generate Visual Report</button>
+        <button class="action-btn navigate" onclick="showNavigationHelp()">🧭 Navigation Help</button>
+            <button class="action-btn" onclick="exportData()">Export CSV</button>
+        </div>
+        
+        <!-- Status -->
+        <div id="status-message" style="display: none; text-align: center; padding: 12px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; margin-top: 12px;">
+            <div id="status-text" style="font-size: 12px; color: #8b949e;"></div>
+        </div>
+    </div>
+
+    <script>
+        let auditData = null;
+        let isAnalyzing = false;
+
+        function showStatus(message, isError = false) {
+            const statusDiv = document.getElementById('status-message');
+            const statusText = document.getElementById('status-text');
+            statusText.textContent = message;
+            statusText.style.color = isError ? '#f85149' : '#2ea043';
+            statusDiv.style.display = 'block';
+            
+            if (!isError) {
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        function setLoading(isLoading) {
+            const btn = document.getElementById('audit-btn');
+            isAnalyzing = isLoading;
+            
+            if (isLoading) {
+                btn.innerHTML = '<span class="spinner"></span>Analyzing...';
+                btn.disabled = true;
+                btn.classList.add('loading');
+            } else {
+                btn.innerHTML = 'Run Design System Audit';
+                btn.disabled = false;
+                btn.classList.remove('loading');
+            }
+        }
+
+        function runAudit() {
+            if (isAnalyzing) return;
+            
+            setLoading(true);
+            document.getElementById('status-message').style.display = 'none';
+            
+            // Send message to plugin to analyze (theme will be auto-detected)
+            parent.postMessage({ pluginMessage: { type: 'analyze-library' } }, '*');
+        }
+
+        function updateScoreCard(data) {
+            auditData = data;
+            
+            // Update main metrics
+            document.getElementById('total-components').textContent = data.totalComponents;
+            document.getElementById('health-score').textContent = data.healthScore + '%';
+            document.getElementById('missing-styles').textContent = data.missingStyles;
+            document.getElementById('missing-variables').textContent = data.missingVariables;
+            document.getElementById('overall-score').textContent = data.healthScore + '%';
+            
+            // Color code the overall score
+            const overallScoreEl = document.getElementById('overall-score');
+            const healthScoreEl = document.getElementById('health-score');
+            
+            if (data.healthScore >= 80) {
+                overallScoreEl.className = 'overall-score bg-green';
+                healthScoreEl.className = 'score-value text-green';
+            } else if (data.healthScore >= 60) {
+                overallScoreEl.className = 'overall-score bg-yellow';
+                healthScoreEl.className = 'score-value text-yellow';
+            } else {
+                overallScoreEl.className = 'overall-score bg-red';
+                healthScoreEl.className = 'score-value text-red';
+            }
+            
+            // Update EDS compliance
+            if (data.tokenCompliance) {
+                document.getElementById('color-compliance').textContent = data.tokenCompliance.color + '%';
+                document.getElementById('spacing-compliance').textContent = data.tokenCompliance.spacing + '%';
+                document.getElementById('radius-compliance').textContent = data.tokenCompliance.radius + '%';
+                
+                // Color code compliance scores
+                updateComplianceColors('color-compliance', data.tokenCompliance.color);
+                updateComplianceColors('spacing-compliance', data.tokenCompliance.spacing);
+                updateComplianceColors('radius-compliance', data.tokenCompliance.radius);
+                
+                document.getElementById('eds-compliance').style.display = 'block';
+            }
+            
+            // Show the score card
+            document.getElementById('score-card').style.display = 'block';
+        }
+
+        function updateComplianceColors(elementId, score) {
+            const element = document.getElementById(elementId);
+            if (score >= 80) {
+                element.className = 'compliance-value text-green';
+            } else if (score >= 60) {
+                element.className = 'compliance-value text-yellow';
+            } else {
+                element.className = 'compliance-value text-red';
+            }
+        }
+
+        // Global variables for infinite scrolling and filtering
+        let allIssues = [];
+        let filteredIssues = [];
+        let displayedIssues = 0;
+        const ISSUES_PER_PAGE = 20;
+        let currentFilter = 'all';
+
+        function updateIssues(missingInfo) {
+            const issuesContent = document.getElementById('issues-content');
+            const issuesSection = document.getElementById('issues-section');
+            
+            if (missingInfo.length === 0) {
+                issuesContent.innerHTML = `
+                    <div class="status">
+                        <div class="status-icon text-green">✅</div>
+                        <div class="status-text">No issues found!</div>
+                        <div class="status-subtext">Your design system is well-maintained</div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Store all issues globally and reset display
+            allIssues = missingInfo;
+            filteredIssues = missingInfo;
+            displayedIssues = 0;
+            currentFilter = 'all';
+            
+            // Render the issues list with infinite scrolling
+            renderIssuesList();
+        }
+
+        function renderIssuesList() {
+            const issuesContent = document.getElementById('issues-content');
+            
+            // Calculate how many issues to show
+            const issuesToShow = Math.min(displayedIssues + ISSUES_PER_PAGE, filteredIssues.length);
+            
+            let html = `
+                <div class="issues-summary">
+                    Showing ${issuesToShow} of ${filteredIssues.length} components with issues
+                </div>
+                <div class="issues-filter">
+                    <input type="text" placeholder="Search components..." onkeyup="filterIssues(this.value)">
+                    <span class="filter-badge" onclick="setFilter('all')" style="background: ${currentFilter === 'all' ? '#2ea043' : '#238636'}">All</span>
+                    <span class="filter-badge" onclick="setFilter('styles')" style="background: ${currentFilter === 'styles' ? '#2ea043' : '#238636'}">Missing Styles</span>
+                    <span class="filter-badge" onclick="setFilter('variables')" style="background: ${currentFilter === 'variables' ? '#2ea043' : '#238636'}">Missing Variables</span>
+                </div>
+                <div class="issues-list">
+            `;
+            
+            // Render issues up to the current limit
+            for (let i = 0; i < issuesToShow; i++) {
+                const component = filteredIssues[i];
+                const issues = [];
+                if (!component.hasStyles) issues.push('Missing styles');
+                if (!component.hasVariables) issues.push('Missing variables');
+
+                html += `
+                    <div class="issue-item clickable" onclick="navigateToComponent('${component.id}')" data-component-id="${component.id}">
+                        <div class="click-hint">Click to navigate</div>
+                        <div class="issue-component">${component.name}</div>
+                        <div class="issue-description">${component.pageName}</div>
+                        <div>
+                            ${issues.map(issue => `<span class="issue-badge">${issue}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            
+            // Add load more button if there are more issues to show
+            if (issuesToShow < filteredIssues.length) {
+                html += `
+                    <button class="load-more-btn" onclick="loadMoreIssues()">
+                        Load More (${filteredIssues.length - issuesToShow} remaining)
+                    </button>
+                `;
+            } else if (filteredIssues.length > 0) {
+                html += `
+                    <div class="issues-summary">
+                        ✅ All issues displayed
+                    </div>
+                `;
+            }
+            
+            issuesContent.innerHTML = html;
+            displayedIssues = issuesToShow;
+        }
+
+        function loadMoreIssues() {
+            renderIssuesList();
+        }
+
+        function setFilter(filterType) {
+            currentFilter = filterType;
+            displayedIssues = 0;
+            
+            // Apply filter
+            if (filterType === 'all') {
+                filteredIssues = allIssues;
+            } else if (filterType === 'styles') {
+                filteredIssues = allIssues.filter(component => !component.hasStyles);
+            } else if (filterType === 'variables') {
+                filteredIssues = allIssues.filter(component => !component.hasVariables);
+            }
+            
+            renderIssuesList();
+        }
+
+        function filterIssues(searchTerm) {
+            displayedIssues = 0;
+            
+            // Apply search filter
+            if (searchTerm.trim() === '') {
+                // If no search term, apply current filter
+                setFilter(currentFilter);
+                return;
+            }
+            
+            const searchLower = searchTerm.toLowerCase();
+            filteredIssues = allIssues.filter(component => 
+                component.name.toLowerCase().includes(searchLower) ||
+                component.pageName.toLowerCase().includes(searchLower)
+            );
+            
+            renderIssuesList();
+        }
+
+        function updateRecommendations(tokenCompliance) {
+            if (!tokenCompliance || !tokenCompliance.recommendations) return;
+            
+            const recommendationsContent = document.getElementById('recommendations-content');
+            const recommendationsSection = document.getElementById('recommendations');
+            
+            let html = '';
+            
+            tokenCompliance.recommendations.slice(0, 6).forEach(rec => {
+                // Highlight token names
+                const highlightedRec = rec.replace(/(EDS [A-Za-z-]+-\d+|#[0-9a-fA-F]{6}|spacing-\d+|radius-\w+)/g, 
+                    '<span class="token-highlight">$1</span>');
+                
+                html += `
+                    <div class="recommendation-item">
+                        <div class="recommendation-text">${highlightedRec}</div>
+                    </div>
+                `;
+            });
+            
+            recommendationsContent.innerHTML = html;
+            recommendationsSection.style.display = 'block';
+        }
+
+        // Navigate to a specific component
+        function navigateToComponent(componentId) {
+            console.log('Navigating to component:', componentId);
+            
+            // Send message to plugin to navigate to the component
+            parent.postMessage({ 
+                pluginMessage: { 
+                    type: 'navigate-to-component', 
+                    componentId: componentId 
+                } 
+            }, '*');
+            
+            // Show feedback to user
+            const issueItem = document.querySelector(`[data-component-id="${componentId}"]`);
+            if (issueItem) {
+                issueItem.style.background = '#1f6feb';
+                issueItem.style.color = 'white';
+                
+                setTimeout(() => {
+                    issueItem.style.background = '';
+                    issueItem.style.color = '';
+                }, 1000);
+            }
+        }
+
+        function generateSummary() {
+            if (!auditData) {
+                showStatus('Please run an audit first', true);
+                return;
+            }
+            
+            showStatus('Generating summary frame...');
+            parent.postMessage({ pluginMessage: { type: 'generate-summary' } }, '*');
+        }
+
+        function generateVisualReport() {
+            if (!auditData) {
+                showStatus('Please run an audit first', true);
+                return;
+            }
+
+            showStatus('Creating comprehensive visual report in Figma...');
+            parent.postMessage({ pluginMessage: { type: 'generate-visual-report' } }, '*');
+        }
+
+        function showNavigationHelp() {
+            const helpText = `
+🧭 Navigation Guide
+
+📊 In the Visual Report:
+• Click on any issue frame (🔍 icon) to navigate to that component
+• Click on the "Navigate" column in the component table to view details
+• Use the "🔙 Return to DS Audit" button to go back to the main report
+
+💡 Tips:
+• The report shows clickable frames for easy navigation
+• Component detail views include a return button
+• You can navigate between issues and recommendations seamlessly
+
+🎯 Try it: Generate a visual report and click on any issue or component!
+            `;
+            
+            showStatus(helpText, false);
+        }
+
+        function exportData() {
+            if (!auditData) {
+                showStatus('Please run an audit first', true);
+                return;
+            }
+            
+            showStatus('Exporting data...');
+            parent.postMessage({ pluginMessage: { type: 'export-csv' } }, '*');
+        }
+
+        function downloadFile(content, filename, contentType) {
+            const blob = new Blob([content], { type: contentType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Message handling
+        window.onmessage = (event) => {
+            const message = event.data.pluginMessage;
+            if (!message) return;
+
+            switch (message.type) {
+                case 'analysis-complete':
+                    updateScoreCard(message.data);
+                    setLoading(false);
+                    showStatus('✅ Analysis complete!');
+                    
+                    // Request missing info
+                    parent.postMessage({ pluginMessage: { type: 'get-missing-info' } }, '*');
+                    break;
+
+                case 'missing-info':
+                    updateIssues(message.data);
+                    
+                    // Update recommendations if we have token compliance data
+                    if (auditData && auditData.tokenCompliance) {
+                        updateRecommendations(auditData.tokenCompliance);
+                    }
+                    break;
+
+                case 'summary-generated':
+                    showStatus('✅ Summary frame created in your Figma file!');
+                    break;
+
+                case 'csv-export':
+                    downloadFile(message.data, 'ds-audit-results.csv', 'text/csv');
+                    showStatus('✅ CSV exported successfully!');
+                    break;
+
+                case 'error':
+                    setLoading(false);
+                    showStatus('❌ ' + message.message, true);
+                    break;
+            }
+        };
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !isAnalyzing) {
+                runAudit();
+            }
+            if (e.key === 'Escape') {
+                parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
+            }
+        });
+    </script>
+</body>
+</html>
